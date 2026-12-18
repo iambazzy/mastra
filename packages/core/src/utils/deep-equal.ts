@@ -22,7 +22,13 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   // Handle arrays
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
-    return a.every((item, index) => deepEqual(item, b[index]));
+    // Compare by index rather than with `Array.prototype.every`, which skips the
+    // holes of a sparse receiver and made the result depend on the operand order.
+    for (let i = 0; i < a.length; i++) {
+      if (i in a !== i in b) return false;
+      if (!deepEqual(a[i], b[i])) return false;
+    }
+    return true;
   }
 
   // Handle dates (must check before generic objects since Date is also an object)
