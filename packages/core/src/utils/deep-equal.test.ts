@@ -96,4 +96,24 @@ describe('deepEqual', () => {
     expect(deepEqual({ when: new Date('2024-01-01') }, { when: new Date('2024-01-01') })).toBe(true);
     expect(deepEqual({ items: [1, 2] }, { items: [1, 2] })).toBe(true);
   });
+
+  it('does not treat a sparse array as equal to a dense one, in either operand order', () => {
+    const sparse = new Array(1);
+    const dense = [42];
+    expect(deepEqual(sparse, dense)).toBe(false);
+    expect(deepEqual(dense, sparse)).toBe(false);
+  });
+
+  it('distinguishes a hole from an explicit undefined element', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    expect(deepEqual([1, , 3], [1, undefined, 3])).toBe(false);
+    // eslint-disable-next-line no-sparse-arrays
+    expect(deepEqual([1, undefined, 3], [1, , 3])).toBe(false);
+  });
+
+  it('returns true for two sparse arrays with holes at the same indices', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    expect(deepEqual([1, , 3], [1, , 3])).toBe(true);
+    expect(deepEqual(new Array(2), new Array(2))).toBe(true);
+  });
 });
